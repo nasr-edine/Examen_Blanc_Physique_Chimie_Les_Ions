@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Examen blanc – Physique-chimie : les ions</title>
+<style>
+:root{--bg:#eef2f7;--ink:#14213d;--mut:#5b6784;--acc:#0f766e;--accl:#d9f2ef;--bad:#b42318;--badl:#fde8e6;--ok:#157f3b;--line:#cfd7e6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:780px;margin:0 auto;padding:16px}h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.15rem;margin:0 0 .6em}
+.card{background:#fff;border:2px solid var(--line);border-radius:14px;padding:18px;margin:14px 0}.hide{display:none}.sub{color:var(--mut);font-size:.95rem}
+button{font:inherit;font-weight:600;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:12px 22px;cursor:pointer}
+button.sec{background:#fff;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+input,select{font:inherit;border:2px solid var(--line);border-radius:8px;padding:8px 10px;max-width:100%}
+input.n{width:150px}
+#bar{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+#timer{font-size:1.5rem;font-weight:700;font-variant-numeric:tabular-nums}#timer.low{color:#fdba74}
+.q{padding:10px 0;border-top:1px solid var(--line)}.q:first-of-type{border-top:0}
+.fl{display:flex;gap:10px;align-items:center;margin:6px 0;flex-wrap:wrap;font-size:1.1rem}
+table.g{border-collapse:collapse;margin:8px 0}table.g td{border:2px solid var(--line);padding:6px;text-align:center;min-width:84px;font-size:1.2rem}table.g input{width:78px;text-align:center}
+.big{font-size:3rem;font-weight:800;line-height:1}.tip{background:var(--accl);border-radius:10px;padding:10px 14px;margin:8px 0}
+.warn{background:var(--badl);color:var(--bad);border-radius:10px;padding:8px 12px;font-size:.9rem}
+.r{padding:5px 9px;border-radius:6px;margin:3px 0;font-size:.95rem}.r.y{background:#e8f1fd}.r.n{background:var(--badl)}
+.stp{display:none;margin-top:3px;padding:6px 8px;background:#fff;border-left:4px solid var(--acc);font-size:.92rem;color:var(--ink)}
+.r.n .stp,.showall .stp{display:block}
+.lv{display:flex;align-items:center;gap:10px;margin:6px 0}.lv span:first-child{flex:0 0 250px;font-size:.95rem}.lv .t{flex:1;height:12px;background:var(--line);border-radius:6px}.lv .t i{display:block;height:100%;background:var(--acc);border-radius:6px}
+.hist td,.hist th{padding:4px 10px;text-align:left;font-size:.95rem}.up{color:var(--ok);font-weight:700}.dn{color:var(--bad);font-weight:700}
+</style></head><body>
+<div id="bar" class="hide"><span>Physique-chimie – Les ions</span><span id="timer">60:00</span></div>
+<main>
+<section id="home" class="card">
+  <h1>Examen blanc de physique-chimie : les ions</h1>
+  <p class="sub">Évaluation 3 · Chapitre 3 « Les ions » · 60 minutes (comme le jeudi 17 décembre, 16h10-17h10) · 20 points</p>
+  <ul><li>Fais l'examen dans le calme, avec un brouillon, <b>sans cahier ni fiches</b>.</li>
+  <li>Pour les formules d'ions, écris par exemple <b>Mg2+</b> ou <b>Cl-</b> (le chiffre de la charge peut se mettre avant ou après le « + » ou le « − »). Pour les charges, écris le nombre avec son signe (<b>+2</b>, <b>−1</b>).</li>
+  <li>Le chrono démarre au clic. À 0, l'examen est envoyé automatiquement. Tout est sauvegardé sur cet appareil.</li>
+  <li><b>Tu peux repasser l'examen autant de fois que tu veux :</b> les éléments, les pH et l'enquête changent à chaque nouvel essai.</li></ul>
+  <p><label>Prénom <input id="name" value="Aya" autocomplete="off" style="width:150px"></label></p>
+  <p id="homehist" class="sub"></p>
+  <p id="cfgwarn" class="warn hide">Google Sheet non configuré : les résultats restent sur cet appareil (voir SHEET_URL).</p>
+  <p><button id="go">Commencer l'examen</button></p>
+</section>
+<section id="exam" class="hide"><div id="qs"></div><p><button id="done">Terminer et envoyer</button></p></section>
+<section id="res" class="hide"></section>
+</main>
+<script>
+const SHEET_URL = "";            // URL Apps Script (…/exec)
+const TOKEN = "change-moi";
+const KEY = "ions-v1", HK = "ions-v1-hist", EVID = "pc-ions-3e", MIN = 60;
+// ====== GÉNÉRATION (nouveau tirage à chaque essai) ======
+function rng(seed){let a=seed>>>0;return()=>{a=(a+0x6D2B79F5)>>>0;let t=a;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296}}
+const SUP="⁰¹²³⁴⁵⁶⁷⁸⁹",sup=n=>String(n).replace(/\d/g,d=>SUP[d]);
+const IONS=[["Na","sodium",11,1],["K","potassium",19,1],["Mg","magnésium",12,2],["Ca","calcium",20,2],["Al","aluminium",13,3],["Li","lithium",3,1],["Zn","zinc",30,2],["Cu","cuivre",29,2],["F","fluor",9,-1],["Cl","chlore",17,-1],["O","oxygène",8,-2],["S","soufre",16,-2]].map(([sym,name,z,ch])=>({sym,name,z,ch}));
+const ionU=i=>i.sym+(Math.abs(i.ch)>1?sup(Math.abs(i.ch)):"")+(i.ch>0?"⁺":"⁻"),ionP=i=>i.sym+(Math.abs(i.ch)>1?Math.abs(i.ch):"")+(i.ch>0?"+":"-"),cs=n=>(n>0?"+":"−")+Math.abs(n);
+function build(seed){
+ const R=rng(seed),ri=(a,b)=>a+Math.floor(R()*(b-a+1)),pick=a=>a[ri(0,a.length-1)],shS=a=>a.map(x=>[R(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1]);
+ const arr=(c,all)=>[c,...all.filter(x=>x!==c)];
+ const Sx=(l,o,w)=>({t:"sel",l,o,a:o[0],w}),Qs=(q,o)=>({q,f:[{t:"sel",o,a:o[0]}]});
+ const Nm=(l,a,step,show)=>({t:"num",l,a,step,show:show||String(a)}),Tx=(l,a,show)=>({t:"txt",l,a,show:show||a});
+ // A. Qu'est-ce qu'un ion ?
+ const secA=[Qs("Un ion est…",["un atome ou un groupe d'atomes qui a gagné ou perdu des électrons","un atome électriquement neutre","un noyau sans aucun électron"]),
+  Qs("Un atome est électriquement neutre parce qu'il a…",["autant de protons que d'électrons","plus de protons que d'électrons","aucun électron"]),
+  Qs("Un cation est un atome qui a…",["perdu un ou plusieurs électrons : il est chargé positivement","gagné un ou plusieurs électrons : il est chargé positivement","perdu un ou plusieurs protons : il est neutre"]),
+  Qs("Un anion est un atome qui a…",["gagné un ou plusieurs électrons : il est chargé négativement","perdu un ou plusieurs électrons : il est chargé négativement","gagné un ou plusieurs protons : il est neutre"]),
+  {q:"<b>Exercice 1.</b> Cation ou anion ?",f:[Sx("Na⁺, K⁺ et Mg²⁺ sont des…",arr("cations",["cations","anions"])),Sx("Cl⁻, F⁻ et HCO₃⁻ sont des…",arr("anions",["cations","anions"]))]},
+  {q:"Un ion peut être formé d'un seul atome ou de plusieurs.",f:[Sx("Cl⁻ (un seul atome) est un ion…",arr("monoatomique",["monoatomique","polyatomique"])),Sx("HCO₃⁻ et SO₄²⁻ (plusieurs atomes liés) sont des ions…",arr("polyatomiques",["monoatomiques","polyatomiques"]))]},
+  Qs("La charge d'un ion s'écrit…",["en exposant, à droite du symbole de l'atome (ou du groupe d'atomes)","en indice, à gauche du symbole","entre parenthèses, devant le symbole"])];
+ // B. Charge d'un ion
+ const cat=pick(IONS.filter(x=>x.ch>0)),an=pick(IONS.filter(x=>x.ch<0)),c3=pick(IONS.filter(x=>x!==cat&&x!==an));
+ const k1=cat.ch,k2=-an.ch,pl=k=>k>1?"s":"";
+ const chargeStep=(z,e,ch)=>`Charge = nombre de protons − nombre d'électrons = ${z} − ${e} = ${cs(ch)}`;
+ const secB=[
+  {q:`<b>Exercice 2.</b> L'atome de ${cat.name} (Z = ${cat.z}) a ${cat.z} protons et ${cat.z} électrons. Il perd ${k1} électron${pl(k1)} et devient un ion.`,f:[
+   Nm("Nombre de protons de l'ion :",cat.z,`Un ion garde les mêmes protons que l'atome : ${cat.z}.`),
+   Nm("Nombre d'électrons de l'ion :",cat.z-k1,`${cat.z} − ${k1} = ${cat.z-k1} électrons.`),
+   Nm("Charge de l'ion (protons − électrons) :",cat.ch,chargeStep(cat.z,cat.z-k1,cat.ch),cs(cat.ch)),
+   Tx("Formule de l'ion :",ionP(cat),ionU(cat))]},
+  {q:`<b>Exercice 3.</b> L'atome de ${an.name} (Z = ${an.z}) a ${an.z} protons et ${an.z} électrons. Il gagne ${k2} électron${pl(k2)} et devient un ion.`,f:[
+   Nm("Nombre d'électrons de l'ion :",an.z+k2,`${an.z} + ${k2} = ${an.z+k2} électrons.`),
+   Nm("Charge de l'ion (protons − électrons) :",an.ch,chargeStep(an.z,an.z+k2,an.ch),cs(an.ch)),
+   Tx("Formule de l'ion :",ionP(an),ionU(an))]},
+  Qs("Un atome et l'ion de ce même élément ont…",["le même nombre de protons, mais pas le même nombre d'électrons","le même nombre d'électrons, mais pas le même nombre de protons","le même nombre de protons et d'électrons"]),
+  {q:`<b>Exercice 4.</b> On considère l'ion ${ionU(c3)} (élément de numéro atomique Z = ${c3.z}).`,f:[
+   Sx("C'est un…",arr(c3.ch>0?"cation":"anion",["cation","anion"])),
+   Nm("Nombre d'électrons gagnés ou perdus par l'atome :",Math.abs(c3.ch),`La charge est ${cs(c3.ch)} : l'atome a ${c3.ch>0?"perdu":"gagné"} ${Math.abs(c3.ch)} électron${pl(Math.abs(c3.ch))}.`),
+   Nm("Nombre d'électrons de cet ion :",c3.z-c3.ch,`Charge = protons − électrons, donc électrons = protons − charge = ${c3.z} − (${cs(c3.ch)}) = ${c3.z-c3.ch}.`)]},
+  {q:"<b>Exercice 5.</b> Dans la formule de l'ion sulfate SO₄²⁻ :",f:[
+   Sx("Le chiffre 4 indique…",["la présence de 4 atomes d'oxygène","4 électrons gagnés","4 charges positives"]),
+   Sx("Le 2− indique…",["que l'ion porte 2 charges négatives (2 électrons gagnés)","qu'il y a 2 atomes de soufre","que l'ion a perdu 2 électrons"]),
+   Sx("C'est un ion…",["polyatomique","monoatomique"])]}];
+ // C. Tests d'identification
+ const MET=[{n:"Fe²⁺",c:"vert"},{n:"Fe³⁺",c:"rouille"},{n:"Cu²⁺",c:"bleu"},{n:"Zn²⁺",c:"blanc"},{n:"Al³⁺",c:"blanc"}],COLS=["vert","rouille","bleu","blanc"];
+ const BY={vert:"Fe²⁺",rouille:"Fe³⁺",bleu:"Cu²⁺",blanc:"Zn²⁺ ou Al³⁺"};
+ const tm=shS(MET).slice(0,3),tc=shS(COLS).slice(0,3);
+ const secC=[
+  Qs("Un test d'identification consiste à mettre une solution inconnue en contact avec…",["un réactif, puis à observer ce qui se passe","du papier pH uniquement","de l'eau distillée"]),
+  Qs("Le test est dit positif lorsque…",["une réaction visible a lieu (par exemple un précipité coloré)","il ne se passe rien","la solution devient incolore"]),
+  Qs("Mode opératoire : on verse…",["un peu de solution dans un tube à essai, on ajoute quelques gouttes de réactif, puis on agite doucement","le réactif seul dans un tube vide","toute la solution dans un grand bécher que l'on chauffe"]),
+  {q:"<b>Exercice 6.</b> Avec la soude (hydroxyde de sodium), quelle est la couleur du précipité obtenu ?",f:tm.map(m=>Sx(`Ion ${m.n} :`,arr(m.c,COLS)))},
+  {q:"<b>Exercice 7.</b> Un précipité apparaît quand on ajoute de la soude. Quel(s) ion(s) peut-il y avoir dans la solution ?",f:tc.map(c=>Sx(`Précipité ${c} :`,arr(BY[c],Object.values(BY))))},
+  {q:"<b>Exercice 8.</b> Le test des ions chlorure.",f:[
+   Sx("Le réactif qui détecte les ions chlorure Cl⁻ est…",["le nitrate d'argent (AgNO₃)","la soude (NaOH)","le papier pH"]),
+   Sx("Le test est positif si on obtient…",["un précipité blanc qui noircit à la lumière","un précipité bleu","un précipité vert"]),
+   Sx("La soude (NaOH) permet d'identifier…",["des ions métalliques (fer, cuivre, zinc, aluminium)","uniquement les ions chlorure","les ions hydrogène H⁺"])]}];
+ // D. pH
+ const KIND={acide:"les ions H⁺ (en plus grande quantité que HO⁻)",neutre:"autant d'ions H⁺ que d'ions HO⁻",basique:"les ions HO⁻ (en plus grande quantité que H⁺)"};
+ const phs=shS([ri(1,6),7,ri(8,13)]);
+ const secD=[
+  {q:"<b>Exercice 9.</b> Rôle des ions dans le pH.",f:[Sx("Les ions H⁺ rendent une solution…",arr("acide",["acide","basique"])),Sx("Les ions HO⁻ rendent une solution…",arr("basique",["acide","basique"]))]},
+  {q:"<b>Exercice 10.</b> On mesure le pH de trois solutions avec du papier pH.",f:phs.flatMap(p=>{const k=p<7?"acide":p===7?"neutre":"basique";return[Sx(`pH = ${p} : la solution est…`,arr(k,["acide","neutre","basique"])),Sx(`pH = ${p} : il y a…`,arr(KIND[k],Object.values(KIND)))]})},
+  {q:"Couleurs du papier pH.",f:[Sx("L'acide chlorhydrique (HCl, ions H⁺) colore le papier pH en…",["rose / rouge","bleu","jaune"]),Sx("La soude (NaOH, ions HO⁻) colore le papier pH en…",["bleu","rose / rouge","vert"])]}];
+ // E. Noms usuels, vocabulaire, applications, enquête
+ const SUS=[
+  {n:"Mme Bordeaux",ion:"Cu²⁺",ph:()=>ri(4,6),ag:"négatif",na:"précipité bleu",why:"précipité bleu avec la soude → ions cuivre Cu²⁺ (bouillie bordelaise)"},
+  {n:"Mme Senbon",ion:"HO⁻",ph:()=>ri(10,13),ag:"négatif",na:"aucun précipité",why:"pH basique → ions HO⁻ en excès (soude du savon), pas de précipité"},
+  {n:"M. Sodique",ion:"Cl⁻",ph:()=>7,ag:"positif : précipité blanc qui noircit à la lumière",na:"aucun précipité",why:"test positif au nitrate d'argent → ions chlorure Cl⁻ (sel)"},
+  {n:"M. Toupropre",ion:"Fe²⁺",ph:()=>ri(4,6),ag:"négatif",na:"précipité vert",why:"précipité vert avec la soude → ions fer II Fe²⁺ (textiles)"},
+  {n:"M. Métal",ion:"Zn²⁺",ph:()=>ri(4,6),ag:"négatif",na:"précipité blanc",why:"précipité blanc → Zn²⁺ ou Al³⁺ ; l'électrozingage désigne les ions zinc Zn²⁺"}];
+ const cul=pick(SUS),pH=cul.ph(),milieu=pH<7?"acide":pH===7?"neutre":"basique";
+ const IO=["Cu²⁺","HO⁻","Cl⁻","Fe²⁺","Zn²⁺"];
+ const stepE=`pH = ${pH} → milieu ${milieu} ; nitrate d'argent ${cul.ag.split(" ")[0]} ; soude : ${cul.na}.<br>${cul.why}.<br>Coupable : ${cul.n}.`;
+ const secE=[
+  {q:"<b>Exercice 11.</b> Noms usuels et noms scientifiques.",f:[Sx("Le sel de cuisine a pour nom scientifique…",["chlorure de sodium","hydroxyde de sodium","nitrate d'argent"]),Sx("La soude a pour nom scientifique…",["hydroxyde de sodium","chlorure de sodium","sulfate de cuivre"]),Sx("Le sel de cuisine est un assemblage d'ions…",["sodium Na⁺ et chlorure Cl⁻","sodium Na⁺ et hydroxyde HO⁻","cuivre Cu²⁺ et chlorure Cl⁻"]),Sx("La soude est un assemblage d'ions…",["sodium Na⁺ et hydroxyde HO⁻","sodium Na⁺ et chlorure Cl⁻","hydrogène H⁺ et chlorure Cl⁻"])]},
+  {q:"<b>Exercice 12.</b> Vocabulaire.",f:[Sx("Un catalyseur est…",["une substance qui accélère une transformation sans apparaître dans le bilan","un produit qui reste après la réaction","une substance qui détruit les métaux"]),Sx("La corrosion est…",["l'altération chimique des métaux, qui entraîne leur destruction progressive","l'accélération d'une réaction","la fabrication d'un savon"]),Sx("La saponification est la réaction…",["d'un corps gras (huile) avec la soude, qui donne du savon et de la glycérine","du sel avec l'eau, qui fait fondre la neige","du fer avec le zinc, qui protège de la rouille"])]},
+  {q:"<b>Exercice 13.</b> Applications des ions.",f:[Sx("L'électrozingage dépose une couche de zinc grâce aux ions…",["zinc Zn²⁺ : cela protège le métal de la corrosion","cuivre Cu²⁺ : cela blanchit le métal","chlorure Cl⁻ : cela fait fondre la glace"]),Sx("La bouillie bordelaise (fongicide en agriculture biologique) contient des ions…",["cuivre Cu²⁺","zinc Zn²⁺","fer Fe²⁺"]),Sx("Dans le blanchiment des tissus, les ions fer II Fe²⁺ servent de…",["catalyseur (ils accélèrent la décomposition de l'eau oxygénée)","produit final","réactif entièrement consommé"]),Sx("Le salage des routes en hiver sert à…",["abaisser la température de congélation de l'eau et faire fondre la neige","colorer la chaussée","augmenter le pH de l'eau"])]},
+  {q:`<b>Exercice 14 : l'enquête.</b> Le professeur Elektron est retrouvé sans vie dans son laboratoire. Un tissu imprégné d'un liquide inconnu est analysé.<br>Résultats : <b>pH = ${pH}</b> · test au nitrate d'argent : <b>${cul.ag}</b> · test à la soude : <b>${cul.na}</b>.<br>Suspects : Mme Bordeaux (agricultrice, bouillie bordelaise : ions Cu²⁺), Mme Senbon (savon, soude : ions HO⁻), M. Sodique (sel : ions Cl⁻), M. Toupropre (textiles : ions Fe²⁺), M. Métal (électrozingage : ions Zn²⁺). Aucun suspect n'utilise d'aluminium.`,f:[
+   {...Sx("Le milieu est…",arr(milieu,["acide","neutre","basique"])),w:2},
+   {...Sx("L'ion présent dans le liquide est…",arr(cul.ion,IO)),w:2,step:stepE},
+   {...Sx("Le coupable est…",arr(cul.n,SUS.map(s=>s.n))),w:2,step:stepE}]}];
+ const secs=[
+  {id:"A",t:"A. Qu'est-ce qu'un ion ?",tip:"Un ion est un atome (ou groupe d'atomes) qui a gagné ou perdu des électrons ; il porte une charge électrique, contrairement à l'atome neutre. Cation (+) : a perdu des électrons. Anion (−) : a gagné des électrons. Un ion peut être monoatomique (Cl⁻) ou polyatomique (SO₄²⁻). La charge s'écrit en exposant à droite.",qs:secA},
+  {id:"B",t:"B. Charge et formule d'un ion",tip:"Charge = nombre de protons − nombre d'électrons. L'atome et son ion ont le même nombre de protons ; seul le nombre d'électrons change. Perte de 2 électrons → charge 2+ (ex. Mg²⁺ : 12 − 10 = +2). Gain de 1 électron → charge − (ex. F⁻ : 9 − 10 = −1). Dans SO₄²⁻, le 4 est le nombre d'atomes d'oxygène et 2− la charge de l'ion.",qs:secB},
+  {id:"C",t:"C. Tests d'identification",tip:"La soude (NaOH) forme un précipité coloré avec les ions métalliques : vert (Fe²⁺), rouille (Fe³⁺), bleu (Cu²⁺), blanc (Zn²⁺ ou Al³⁺). Le nitrate d'argent (AgNO₃) détecte les ions chlorure Cl⁻ : précipité blanc qui noircit à la lumière. Mode opératoire : un peu de solution dans un tube à essai, quelques gouttes de réactif, on agite doucement.",qs:secC},
+  {id:"D",t:"D. pH et ions H⁺ / HO⁻",tip:"pH < 7 : solution acide, plus d'ions H⁺ que d'ions HO⁻ (papier pH rose/rouge, ex. HCl). pH = 7 : neutre, autant de H⁺ que de HO⁻. pH > 7 : basique, plus d'ions HO⁻ (papier pH bleu, ex. soude NaOH).",qs:secD},
+  {id:"E",t:"E. Applications et enquête",tip:"Sel de cuisine = chlorure de sodium (Na⁺ + Cl⁻) ; soude = hydroxyde de sodium (Na⁺ + HO⁻). Catalyseur : accélère une transformation sans figurer dans le bilan. Corrosion : destruction des métaux. Saponification : huile + soude → savon + glycérine. Électrozingage : ions Zn²⁺ ; bouillie bordelaise : ions Cu²⁺ ; blanchiment : Fe²⁺ catalyseur ; salage : abaisse la congélation de l'eau. Enquête : analyse le pH, élimine les ions avec chaque test, puis déduis.",qs:secE}];
+ const F=[];secs.forEach(s=>s.qs.forEach((q,qi)=>{q.id=s.id+(qi+1);q.f.forEach((f,fi)=>{f.id=q.id+(q.f.length>1?"."+(fi+1):"");f.sec=s.id;f.w=f.w||1;F.push(f)})}));
+ return{secs,F,SC:20/F.reduce((a,f)=>a+f.w,0)}}
+const pi=s=>{s=(s||"").toString().replace(/[−–]/g,"-").replace(/\s/g,"");return /^[+-]?\d+$/.test(s)?parseInt(s,10):null};
+const fm=s=>(s||"").toString().replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,m=>"^"+[...m].map(c=>SUP.indexOf(c)).join("")).replace(/⁺/g,"+").replace(/⁻/g,"-").replace(/[−–]/g,"-").replace(/[\s^{}_]/g,"").toLowerCase().replace(/([+-])(\d+)$/,"$2$1").replace(/([a-z])1([+-])$/,"$1$2");
+const gradeF=(f,v)=>{v=(v||"").toString().trim();if(!v)return 0;if(f.t==="sel")return v===f.a?f.w:0;if(f.t==="num"){const x=pi(v);return x!==null&&x===f.a?f.w:0}return fm(v)===fm(f.a)?f.w:0};
+const att=f=>f.show||String(f.a);
+// ====== UI ======
+const $=id=>document.getElementById(id);
+const shuf=a=>a.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const fmt=n=>(Math.round(n*10)/10).toString().replace(".",",");
+const esc=s=>(s||"").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+let S=null,E=null,tick=null;
+const sv=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const hist=()=>{try{return JSON.parse(localStorage.getItem(HK))||[]}catch(e){return[]}};
+async function send(p){p.token=TOKEN;if(!SHEET_URL)return false;
+ try{await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(p)});return true}
+ catch(e){const q=JSON.parse(localStorage.getItem(KEY+"-q")||"[]");q.push(p);localStorage.setItem(KEY+"-q",JSON.stringify(q));return false}}
+async function flush(){const q=JSON.parse(localStorage.getItem(KEY+"-q")||"[]");if(!q.length||!SHEET_URL)return;localStorage.removeItem(KEY+"-q");for(const p of q)await send(p)}
+function begin(){S={name:$("name").value.trim()||"Aya",seed:(Math.random()*4294967296)>>>0,start:Date.now(),ans:{},blurs:0,done:false};sv();E=build(S.seed);
+ send({type:"start",name:S.name,at:new Date().toISOString(),app:EVID});run()}
+function run(){$("home").classList.add("hide");$("res").classList.add("hide");$("exam").classList.remove("hide");render();$("bar").classList.remove("hide");const D=MIN*60;
+ const u=()=>{const l=Math.max(0,D-Math.floor((Date.now()-S.start)/1000));$("timer").textContent=String(Math.floor(l/60)).padStart(2,"0")+":"+String(l%60).padStart(2,"0");$("timer").classList.toggle("low",l<=300);if(l<=0){clearInterval(tick);finish(true)}};u();clearInterval(tick);tick=setInterval(u,500)}
+function ctl(f){const v=S.ans[f.id]||"",id=`data-f="${f.id}"`;
+ if(f.t==="sel")return`<select ${id}><option value="">— choisir —</option>${shuf(f.o).map(o=>`<option${o===v?" selected":""}>${o}</option>`).join("")}</select>`;
+ return`<input class="n" ${id} value="${esc(v)}" inputmode="text" autocomplete="off" aria-label="${esc((f.l||"").replace(/<[^>]+>/g,""))}">`}
+function render(){let h="";E.secs.forEach(s=>{h+=`<div class="card"><h2>${s.t}</h2>`;
+ s.qs.forEach(q=>{h+=`<div class="q"><div>${q.q}</div>${q.html||""}`;
+  if(q.grid)h+=`<table class="g">${[0,1,2].map(r=>`<tr>${[0,1,2].map(c=>{const x=q.grid[r*3+c];return`<td>${typeof x==="object"?ctl(q.f[x.fi]):"<b>"+x+"</b>"}</td>`}).join("")}</tr>`).join("")}</table>`;
+  q.f.forEach(f=>{if(!f.inGrid)h+=`<div class="fl">${f.l?`<span>${f.l}</span>`:""}${ctl(f)}</div>`});h+="</div>"});h+="</div>"});
+ $("qs").innerHTML=h;document.querySelectorAll("[data-f]").forEach(el=>el.addEventListener("input",()=>{S.ans[el.dataset.f]=el.value;sv()}))}
+async function finish(auto){if(S.done&&S.result)return;S.done=true;clearInterval(tick);
+ const dur=Math.min(MIN*60,Math.round((Date.now()-S.start)/1000)),SC=E.SC;
+ const det=E.F.map(f=>({id:f.id,sec:f.sec,rep:S.ans[f.id]||"",att:att(f),max:f.w*SC,pts:gradeF(f,S.ans[f.id])*SC,step:f.step||""}));
+ const total=det.reduce((a,d)=>a+d.pts,0),pct={};
+ E.secs.forEach(s=>{const d=det.filter(x=>x.sec===s.id);pct[s.id]=Math.round(d.reduce((a,x)=>a+x.pts,0)/d.reduce((a,x)=>a+x.max,0)*100)});
+ S.result={det,total,dur,auto:!!auto,pct};sv();
+ try{const h=hist();h.push({t:Date.now(),total,pct});localStorage.setItem(HK,JSON.stringify(h.slice(-30)))}catch(e){}
+ const sent=await send({type:"svt",ev:EVID,name:S.name,at:new Date().toISOString(),total,dur,auto:!!auto,blurs:S.blurs,det:det.map(({step,...r})=>r)});showRes(sent)}
+function band(n){if(n>=16)return["Excellent","Tu maîtrises très bien le chapitre sur les ions. Relis seulement tes petites erreurs."];
+ if(n>=12)return["Bon travail","Tu es au-dessus de la moyenne. Retravaille les parties signalées, puis repasse un nouvel examen."];
+ if(n>=8)return["Presque là","Les bases sont là. Relis ton cours et les activités sur les parties signalées, puis repasse un nouvel examen."];
+ return["À reprendre","Reprends le cours partie par partie (charge = protons − électrons, tests à la soude et au nitrate d'argent, pH), puis repasse un nouvel examen : les éléments changent à chaque fois."]}
+function showRes(sent){clearInterval(tick);["bar","home","exam"].forEach(i=>$(i).classList.add("hide"));$("res").classList.remove("hide");
+ const R=S.result,[t,m]=band(R.total),H=hist(),prev=H.length>1?H[H.length-2]:null;
+ let h=`<div class="card"><p class="sub">${esc(S.name)} · ${Math.floor(R.dur/60)} min ${R.dur%60} s${R.auto?" · temps écoulé":""}</p><div class="big">${fmt(R.total)} / 20</div><h2>${t}</h2><p>${m}</p>
+ ${prev?`<p>Par rapport à l'essai précédent (${fmt(prev.total)}/20) : <span class="${R.total>=prev.total?"up":"dn"}">${R.total>=prev.total?"+":"−"}${fmt(Math.abs(R.total-prev.total))} point(s)</span></p>`:""}
+ <p class="sub">${sent?"Résultat envoyé.":SHEET_URL?"Envoi impossible : il sera renvoyé à la prochaine ouverture.":"Résultat enregistré sur cet appareil uniquement."}</p></div><div class="card"><h2>Par thème</h2>`;let tips="";
+ E.secs.forEach(s=>{const p=R.pct[s.id];h+=`<div class="lv"><span>${s.t}</span><span class="t"><i style="width:${p}%"></i></span><span>${p}%</span></div>`;if(p<60)tips+=`<div class="tip"><b>${s.t}</b><br>${s.tip}</div>`});
+ h+=`</div><div class="card"><h2>À retravailler</h2>${tips||"<p><b>Tous les thèmes sont bien maîtrisés.</b></p>"}</div>`;
+ if(H.length>1){h+=`<div class="card"><h2>Tes essais</h2><table class="hist"><tr><th>#</th><th>Date</th><th>Note</th>${E.secs.map(s=>`<th>${s.id}</th>`).join("")}</tr>${H.slice(-8).map((x,i,a)=>`<tr><td>${H.length-a.length+i+1}</td><td>${new Date(x.t).toLocaleDateString("fr-FR")}</td><td><b>${fmt(x.total)}</b></td>${E.secs.map(s=>`<td>${x.pct[s.id]}%</td>`).join("")}</tr>`).join("")}</table><p class="sub">Meilleure note : ${fmt(Math.max(...H.map(x=>x.total)))} / 20</p></div>`}
+ h+=`<div class="card" id="corr"><h2>Correction détaillée</h2><p><button class="sec" id="tog">Afficher toutes les étapes</button></p>`;
+ E.secs.forEach(s=>{h+=`<p><b>${s.t}</b></p>`;s.qs.forEach(q=>q.f.forEach(f=>{const d=R.det.find(x=>x.id===f.id),ok=d.pts>=d.max-1e-9,lab=(f.l||q.q).replace(/<[^>]+>/g,"").slice(0,110);
+  h+=`<div class="r ${ok?"y":"n"}">${ok?"✓":"✗"} ${esc(lab)}${ok?"":` — ta réponse : <i>${esc(d.rep)||"—"}</i> · attendu : <b>${esc(d.att)}</b>`}${d.step?`<div class="stp">${d.step}</div>`:""}</div>`}))});
+ h+=`</div><p><button id="again">Repasser un nouvel examen (nouveaux nombres)</button> <button class="sec" id="home2">Accueil</button></p>`;$("res").innerHTML=h;
+ $("tog").onclick=()=>{$("corr").classList.toggle("showall")};
+ $("again").onclick=()=>{S.name=S.name;begin2()};
+ $("home2").onclick=()=>{localStorage.removeItem(KEY);location.reload()}}
+function begin2(){$("name").value=S.name;begin()}
+$("go").onclick=begin;
+$("done").onclick=()=>{if(confirm("Terminer et envoyer l'examen ?"))finish(false)};
+if(!SHEET_URL)$("cfgwarn").classList.remove("hide");
+document.addEventListener("visibilitychange",()=>{if(S&&!S.done&&document.hidden){S.blurs++;sv()}});
+flush();
+{const H=hist();if(H.length)$("homehist").textContent=`Tu as déjà passé ${H.length} examen(s) · meilleure note : ${fmt(Math.max(...H.map(x=>x.total)))} / 20.`}
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
+if(S){S.blurs=S.blurs||0;E=build(S.seed);if(S.done&&S.result)showRes(true);else if(S.done)finish(true);else run()}
+</script></body></html>
